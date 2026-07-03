@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tes Daya Ingat — 20 Soal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #EAEDE4;
+    --bg-deep: #DCE1D5;
+    --card: #F8FAF4;
+    --ink: #202A22;
+    --ink-soft: #58635A;
+    --accent: #6B3F69;      /* plum — the "present moment" color */
+    --accent-soft: #E4D7E3;
+    --teal: #2F6F6B;        /* correct */
+    --rust: #B14B3D;        /* incorrect */
+    --line: #C9D0C0;
+    --radius: 18px;
+  }
+
+  *{ box-sizing:border-box; }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+  }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(107,63,105,0.07), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(47,111,107,0.08), transparent 45%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+  }
+
+  .display{ font-family:'Fraunces', serif; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  .app{
+    width:100%;
+    max-width:560px;
+  }
+
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    font-size:12px;
+    color:var(--ink-soft);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+
+  /* ---- progress dots: one per question, honest map of the 20-question sequence ---- */
+  .dots{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-bottom:22px;
+  }
+  .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--line);
+    transition:transform .25s ease, background .25s ease;
+  }
+  .dot.current{ background:var(--accent); transform:scale(1.5); }
+  .dot.correct{ background:var(--teal); }
+  .dot.wrong{ background:var(--rust); }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:40px 36px;
+    box-shadow: 0 1px 2px rgba(32,42,34,0.04), 0 12px 32px rgba(32,42,34,0.06);
+    min-height:340px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* ---------- START SCREEN ---------- */
+  #start-container h1{
+    font-size:clamp(28px, 5vw, 38px);
+    margin:0 0 14px;
+    font-weight:600;
+    line-height:1.15;
+  }
+  #start-container p{
+    color:var(--ink-soft);
+    font-size:15.5px;
+    line-height:1.6;
+    margin:0 0 26px;
+  }
+  .rules{
+    background:var(--bg-deep);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:26px;
+    font-size:14px;
+    color:var(--ink-soft);
+    line-height:1.7;
+  }
+  .rules b{ color:var(--ink); }
+
+  button{
+    font-family:'IBM Plex Sans', sans-serif;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-primary{
+    background:var(--accent);
+    color:#fff;
+    font-size:15.5px;
+    font-weight:600;
+    padding:14px 28px;
+    border-radius:999px;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .btn-primary:hover{ background:#5a3358; transform:translateY(-1px); }
+  .btn-primary:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+  /* ---------- STUDY SCREEN (the signature moment) ---------- */
+  #slide-container{
+    display:none;
+    text-align:center;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+  }
+  .ring-wrap{
+    position:relative;
+    width:120px; height:120px;
+    margin:0 auto 22px;
+  }
+  .ring-wrap svg{ transform:rotate(-90deg); }
+  .ring-track{ fill:none; stroke:var(--line); stroke-width:4; }
+  .ring-progress{
+    fill:none; stroke:var(--accent); stroke-width:4; stroke-linecap:round;
+    stroke-dasharray:326.7; /* 2*pi*52 */
+    transform-origin:center;
+  }
+  .ring-num{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; color:var(--ink-soft); font-weight:600;
+  }
+
+  .slide-stage{
+    position:relative;
+    height:110px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .item{
+    position:absolute;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+  }
+  .item .num{
+    font-size:44px;
+    font-weight:600;
+    color:var(--accent);
+    letter-spacing:0.01em;
+  }
+  .item .label{
+    font-family:'Fraunces', serif;
+    font-size:19px;
+    color:var(--ink);
+  }
+
+  @keyframes itemLive{
+    0%{ opacity:0; transform:translateY(6px) scale(0.98); }
+    12%{ opacity:1; transform:translateY(0) scale(1); }
+    78%{ opacity:1; transform:translateY(0) scale(1); }
+    100%{ opacity:0; transform:translateY(-4px) scale(0.985); filter:blur(1px); }
+  }
+  .item.live{ animation:itemLive linear forwards; }
+
+  /* ghost trail = the fading memory the app is testing */
+  @keyframes ghostFade{
+    0%{ opacity:0.35; filter:blur(0px); }
+    100%{ opacity:0; filter:blur(3px); transform:translateY(10px) scale(0.9); }
+  }
+  .item.ghost{ animation:ghostFade 1.1s ease-out forwards; pointer-events:none; }
+
+  .study-caption{
+    color:var(--ink-soft);
+    font-size:13px;
+    margin-top:8px;
+  }
+
+  /* ---------- QUESTION SCREEN ---------- */
+  #question{ display:none; }
+  #question .q-eyebrow{
+    color:var(--accent);
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  #question h3{
+    font-family:'Fraunces', serif;
+    font-size:26px;
+    font-weight:600;
+    margin:0 0 26px;
+    line-height:1.3;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .opt-btn{
+    background:var(--bg-deep);
+    border:1px solid transparent;
+    border-radius:12px;
+    padding:14px 18px;
+    text-align:left;
+    font-size:15.5px;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    gap:12px;
+    transition:background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .opt-btn:hover{ background:var(--accent-soft); transform:translateX(2px); }
+  .opt-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .opt-btn .k{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    color:var(--accent);
+    width:18px;
+  }
+  .opt-btn.chosen-correct{ background:#DCEDE9; border-color:var(--teal); }
+  .opt-btn.chosen-wrong{ background:#F3DFDA; border-color:var(--rust); }
+  .opt-btn[disabled]{ pointer-events:none; opacity:0.85; }
+
+  .feedback{
+    margin-top:16px;
+    font-size:14px;
+    font-weight:600;
+    min-height:20px;
+  }
+  .feedback.correct{ color:var(--teal); }
+  .feedback.wrong{ color:var(--rust); }
+
+  /* ---------- RESULT SCREEN ---------- */
+  #result{ display:none; text-align:center; }
+  #result .score-big{
+    font-family:'Fraunces', serif;
+    font-size:64px;
+    font-weight:600;
+    color:var(--accent);
+    line-height:1;
+    margin-bottom:6px;
+  }
+  #result .score-label{
+    color:var(--ink-soft);
+    font-size:14px;
+    margin-bottom:24px;
+  }
+  .stat-row{
+    display:flex;
+    justify-content:center;
+    gap:28px;
+    margin-bottom:28px;
+  }
+  .stat{ text-align:center; }
+  .stat .n{ font-family:'IBM Plex Mono', monospace; font-size:22px; font-weight:600; }
+  .stat.ok .n{ color:var(--teal); }
+  .stat.no .n{ color:var(--rust); }
+  .stat .t{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--line) !important;
+    font-size:14.5px;
+    font-weight:600;
+    padding:12px 24px;
+    border-radius:999px;
+  }
+  .btn-ghost:hover{ background:var(--bg-deep); }
+
+  footer{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:12px;
+    margin-top:18px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="dots" id="dots"></div>
+
+  <div class="card">
+    <div id="start-container">
+      <div class="eyebrow">Memory test denso </div>
+      <h1 class="display">Gas dicoba bay</h1>
+      <p>Setiap soal menampilkan 5 pasangan angka dan hewan, satu per satu</p>
+      <div class="rules">
+        <b>Cara main:</b> perhatikan tiap pasangan selama 3 detik, lalu jawab pertanyaannya.
+      </div>
+      <button class="btn-primary" onclick="startTest()">Mulai Tes</button>
+    </div>
+
+    <div id="slide-container">
+      <div class="ring-wrap">
+        <svg width="120" height="120">
+          <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-progress" id="ring" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-num" id="ring-num"></div>
+      </div>
+      <div class="slide-stage" id="stage"></div>
+      <div class="study-caption">Ingat baik-baik…</div>
+    </div>
+
+    <div id="question">
+      <div class="q-eyebrow" id="q-eyebrow"></div>
+      <h3 id="question-text"></h3>
+      <div class="options">
+        <button class="opt-btn" onclick="checkAnswer('a')"><span class="k">A</span><span id="option-a"></span></button>
+        <button class="opt-btn" onclick="checkAnswer('b')"><span class="k">B</span><span id="option-b"></span></button>
+        <button class="opt-btn" onclick="checkAnswer('c')"><span class="k">C</span><span id="option-c"></span></button>
+        <button class="opt-btn" onclick="checkAnswer('d')"><span class="k">D</span><span id="option-d"></span></button>
+        <button class="opt-btn" onclick="checkAnswer('e')"><span class="k">E</span><span id="option-e"></span></button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div id="result">
+      <div class="eyebrow">Selesai</div>
+      <div class="score-big display" id="score-big"></div>
+      <div class="score-label">dari 20 soal terjawab benar</div>
+      <div class="stat-row">
+        <div class="stat ok"><div class="n" id="ok-count"></div><div class="t">Benar</div></div>
+        <div class="stat no"><div class="n" id="no-count"></div><div class="t">Salah</div></div>
+      </div>
+      <button class="btn-ghost" onclick="location.reload()">Coba Lagi (soal diacak ulang)</button>
+    </div>
+  </div>
+  <footer>Urutan soal berbeda setiap kali kamu memulai.</footer>
+</div>
+
+<script>
+const rawQuestions = [
+  { slides:[{text:"45",label:"Kuda"},{text:"68",label:"Kerbau"},{text:"29",label:"Bebek"},{text:"56",label:"Ayam"},{text:"14",label:"Burung"}], questionText:"Ada berapa Bebek?", options:{a:"45",b:"68",c:"29",d:"56",e:"14"}, correctAnswer:"c" },
+  { slides:[{text:"34",label:"Sapi"},{text:"87",label:"Ikan"},{text:"21",label:"Angsa"},{text:"62",label:"Unta"},{text:"49",label:"Harimau"}], questionText:"Ada berapa Unta?", options:{a:"34",b:"87",c:"21",d:"62",e:"49"}, correctAnswer:"d" },
+  { slides:[{text:"57",label:"Kambing"},{text:"92",label:"Burung"},{text:"18",label:"Babi"},{text:"73",label:"Bebek"},{text:"31",label:"Ayam"}], questionText:"Ada berapa Burung?", options:{a:"57",b:"92",c:"18",d:"73",e:"31"}, correctAnswer:"b" },
+  { slides:[{text:"41",label:"Rusa"},{text:"28",label:"Kelinci"},{text:"96",label:"Gajah"},{text:"15",label:"Kucing"},{text:"64",label:"Anjing"}], questionText:"Ada berapa Gajah?", options:{a:"41",b:"28",c:"96",d:"15",e:"64"}, correctAnswer:"c" },
+  { slides:[{text:"38",label:"Zebra"},{text:"53",label:"Monyet"},{text:"22",label:"Elang"},{text:"80",label:"Tikus"},{text:"49",label:"Serigala"}], questionText:"Ada berapa Elang?", options:{a:"38",b:"53",c:"22",d:"80",e:"49"}, correctAnswer:"c" },
+  { slides:[{text:"12",label:"Gajah"},{text:"25",label:"Badak"},{text:"40",label:"Jerapah"},{text:"33",label:"Zebra"},{text:"19",label:"Panda"}], questionText:"Ada berapa Jerapah?", options:{a:"12",b:"25",c:"40",d:"33",e:"19"}, correctAnswer:"c" },
+  { slides:[{text:"44",label:"Harimau"},{text:"31",label:"Singa"},{text:"50",label:"Macan"},{text:"26",label:"Serigala"},{text:"38",label:"Ular"}], questionText:"Ada berapa Macan?", options:{a:"44",b:"31",c:"50",d:"26",e:"38"}, correctAnswer:"c" },
+  { slides:[{text:"17",label:"Burung"},{text:"43",label:"Ikan"},{text:"28",label:"Kuda Laut"},{text:"22",label:"Paus"},{text:"34",label:"Lumba-lumba"}], questionText:"Ada berapa Kuda Laut?", options:{a:"17",b:"43",c:"28",d:"22",e:"34"}, correctAnswer:"c" },
+  { slides:[{text:"36",label:"Kucing"},{text:"48",label:"Anjing"},{text:"21",label:"Tupai"},{text:"30",label:"Kelinci"},{text:"27",label:"Musang"}], questionText:"Ada berapa Tupai?", options:{a:"36",b:"48",c:"21",d:"30",e:"27"}, correctAnswer:"c" },
+  { slides:[{text:"55",label:"Kerbau"},{text:"68",label:"Kuda"},{text:"33",label:"Ayam"},{text:"49",label:"Bebek"},{text:"22",label:"Angsa"}], questionText:"Ada berapa Ayam?", options:{a:"55",b:"68",c:"33",d:"49",e:"22"}, correctAnswer:"c" },
+  { slides:[{text:"14",label:"Kucing"},{text:"39",label:"Anjing"},{text:"26",label:"Harimau"},{text:"53",label:"Singa"},{text:"12",label:"Ular"}], questionText:"Ada berapa Harimau?", options:{a:"14",b:"39",c:"26",d:"53",e:"12"}, correctAnswer:"c" },
+  { slides:[{text:"19",label:"Ayam"},{text:"25",label:"Bebek"},{text:"41",label:"Angsa"},{text:"62",label:"Kerbau"},{text:"37",label:"Unta"}], questionText:"Ada berapa Angsa?", options:{a:"19",b:"25",c:"41",d:"62",e:"37"}, correctAnswer:"c" },
+  { slides:[{text:"18",label:"Ikan"},{text:"23",label:"Gurita"},{text:"30",label:"Paus"},{text:"42",label:"Lumba-lumba"},{text:"35",label:"Kuda Laut"}], questionText:"Ada berapa Paus?", options:{a:"18",b:"23",c:"30",d:"42",e:"35"}, correctAnswer:"c" },
+  { slides:[{text:"12",label:"Serigala"},{text:"27",label:"Rusa"},{text:"45",label:"Kelinci"},{text:"33",label:"Macan"},{text:"50",label:"Harimau"}], questionText:"Ada berapa Kelinci?", options:{a:"12",b:"27",c:"45",d:"33",e:"50"}, correctAnswer:"c" },
+  { slides:[{text:"24",label:"Burung"},{text:"37",label:"Bebek"},{text:"18",label:"Ayam"},{text:"29",label:"Angsa"},{text:"31",label:"Ikan"}], questionText:"Ada berapa Bebek?", options:{a:"24",b:"37",c:"18",d:"29",e:"31"}, correctAnswer:"b" },
+  { slides:[{text:"11",label:"Angsa"},{text:"34",label:"Harimau"},{text:"76",label:"Macan"},{text:"98",label:"Monyet"},{text:"34",label:"Buaya"}], questionText:"Ada berapa Harimau?", options:{a:"11",b:"34",c:"76",d:"98",e:"34"}, correctAnswer:"b" },
+  { slides:[{text:"12",label:"Musang"},{text:"23",label:"Koala"},{text:"45",label:"Beruang"},{text:"21",label:"Kucing"},{text:"34",label:"Badak"}], questionText:"Ada berapa Kucing?", options:{a:"12",b:"23",c:"45",d:"21",e:"34"}, correctAnswer:"d" },
+  { slides:[{text:"78",label:"Ikan"},{text:"67",label:"Biawak"},{text:"90",label:"Kadal"},{text:"45",label:"Zebra"},{text:"34",label:"Kura-Kura"}], questionText:"Ada berapa Kura-Kura?", options:{a:"78",b:"67",c:"90",d:"45",e:"34"}, correctAnswer:"e" },
+  { slides:[{text:"97",label:"Anjing"},{text:"34",label:"Linta"},{text:"67",label:"Kambing"},{text:"78",label:"Belut"},{text:"12",label:"Jerapah"}], questionText:"Ada berapa Jerapah?", options:{a:"97",b:"34",c:"67",d:"78",e:"12"}, correctAnswer:"e" },
+  { slides:[{text:"54",label:"Macan"},{text:"23",label:"Kedelai"},{text:"83",label:"Ular"},{text:"56",label:"Ayam"},{text:"87",label:"Tikus"}], questionText:"Ada berapa Ayam?", options:{a:"54",b:"23",c:"83",d:"56",e:"87"}, correctAnswer:"d" }
+];
+
+// --- acak urutan soal (Fisher-Yates), berbeda tiap kali halaman dibuka ---
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+const questions = shuffle(rawQuestions);
+
+let currentQuestion = 0;
+let currentSlide = 0;
+let correctCount = 0;
+let wrongCount = 0;
+const SLIDE_MS = 3000;
+const RING_CIRC = 326.7;
+
+// build progress dots
+const dotsEl = document.getElementById('dots');
+questions.forEach(()=>{
+  const d = document.createElement('div');
+  d.className = 'dot';
+  dotsEl.appendChild(d);
+});
+
+function updateDots(){
+  const dots = dotsEl.children;
+  for(let i=0;i<dots.length;i++){
+    dots[i].classList.remove('current');
+    if(i === currentQuestion) dots[i].classList.add('current');
+  }
+}
+
+function startTest(){
+  document.getElementById('start-container').style.display = 'none';
+  document.getElementById('slide-container').style.display = 'flex';
+  updateDots();
+  showSlide();
+}
+
+function showSlide(){
+  const question = questions[currentQuestion];
+  if(currentSlide < question.slides.length){
+    const stage = document.getElementById('stage');
+    // turn current live item into a fading ghost
+    const prevLive = stage.querySelector('.item.live');
+    if(prevLive){
+      prevLive.classList.remove('live');
+      prevLive.classList.add('ghost');
+      setTimeout(()=>{ prevLive.remove(); }, 1100);
+    }
+
+    const slide = question.slides[currentSlide];
+    const item = document.createElement('div');
+    item.className = 'item live';
+    item.style.animationDuration = SLIDE_MS + 'ms';
+    item.innerHTML = `<span class="num mono">${slide.text}</span><span class="label">${slide.label}</span>`;
+    stage.appendChild(item);
+
+    animateRing();
+    document.getElementById('ring-num').textContent = (currentSlide+1) + ' / ' + question.slides.length;
+
+    currentSlide++;
+    setTimeout(showSlide, SLIDE_MS);
+  } else {
+    document.getElementById('stage').innerHTML = '';
+    document.getElementById('slide-container').style.display = 'none';
+    showQuestion();
+  }
+}
+
+function animateRing(){
+  const ring = document.getElementById('ring');
+  ring.style.transition = 'none';
+  ring.style.strokeDashoffset = 0;
+  // force reflow so the transition restarts cleanly
+  void ring.getBoundingClientRect();
+  ring.style.transition = `stroke-dashoffset ${SLIDE_MS}ms linear`;
+  ring.style.strokeDashoffset = RING_CIRC;
+}
+
+function showQuestion(){
+  const question = questions[currentQuestion];
+  document.getElementById('question').style.display = 'block';
+  document.getElementById('q-eyebrow').textContent = `Soal ${currentQuestion+1} dari ${questions.length}`;
+  document.getElementById('question-text').textContent = question.questionText;
+  document.getElementById('option-a').textContent = question.options.a;
+  document.getElementById('option-b').textContent = question.options.b;
+  document.getElementById('option-c').textContent = question.options.c;
+  document.getElementById('option-d').textContent = question.options.d;
+  document.getElementById('option-e').textContent = question.options.e;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    b.disabled = false;
+    b.classList.remove('chosen-correct','chosen-wrong');
+  });
+}
+
+function checkAnswer(answer){
+  const question = questions[currentQuestion];
+  const buttons = document.querySelectorAll('.opt-btn');
+  const letters = ['a','b','c','d','e'];
+  const feedback = document.getElementById('feedback');
+
+  buttons.forEach(b=>b.disabled = true);
+
+  const chosenIdx = letters.indexOf(answer);
+  if(answer === question.correctAnswer){
+    correctCount++;
+    buttons[chosenIdx].classList.add('chosen-correct');
+    feedback.textContent = 'Benar!';
+    feedback.className = 'feedback correct';
+  } else {
+    wrongCount++;
+    buttons[chosenIdx].classList.add('chosen-wrong');
+    buttons[letters.indexOf(question.correctAnswer)].classList.add('chosen-correct');
+    feedback.textContent = `Kurang tepat — jawaban benar: ${question.correctAnswer.toUpperCase()}. ${question.options[question.correctAnswer]}`;
+    feedback.className = 'feedback wrong';
+  }
+
+  const dots = dotsEl.children;
+  dots[currentQuestion].classList.add(answer === question.correctAnswer ? 'correct' : 'wrong');
+  dots[currentQuestion].classList.remove('current');
+
+  currentSlide = 0;
+  currentQuestion++;
+
+  setTimeout(()=>{
+    document.getElementById('question').style.display = 'none';
+    if(currentQuestion < questions.length){
+      updateDots();
+      document.getElementById('slide-container').style.display = 'flex';
+      showSlide();
+    } else {
+      showResult();
+    }
+  }, 1400);
+}
+
+function showResult(){
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('score-big').textContent = correctCount;
+  document.getElementById('ok-count').textContent = correctCount;
+  document.getElementById('no-count').textContent = wrongCount;
+}
+</script>
+</body>
+</html>
